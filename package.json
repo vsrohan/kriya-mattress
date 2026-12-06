@@ -1,0 +1,22 @@
+{
+  "name": "kriya-mattress-ecosystem",
+  "version": "1.0.0",
+  "description": "Kriya Mattress product catalogue and customer enquiry website",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm start",
+    "build:all": "cd backend && npm run build && cd ../frontend && npm run build"
+  },
+  "keywords": [
+    "kriya-mattress",
+    "latex-mattress",
+    "orthopedic-mattress",
+    "nextjs",
+    "prisma",
+    "express"
+  ],
+  "author": "Kriya Mattress Engineering Team",
+  "license": "UNLICENSED"
+}

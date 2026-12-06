@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Kriya Mattress",
+    "slug": "kriya-mattress",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/kriya-logo.jpg",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/kriya-logo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF8F0"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.kriyamattress.shop"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/kriya-logo.jpg",
+        "backgroundColor": "#FAF8F0"
+      },
+      "package": "com.kriyamattress.shop"
+    },
+    "web": {
+      "favicon": "./assets/kriya-logo.jpg"
+    }
+  }
+}

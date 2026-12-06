@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-green: #145C38;
+  --brand-olive: #668B45;
+  --brand-gold: #C6A45C;
+  --brand-ivory: #FAF8F0;
+  --brand-surface: #FFFFFF;
+  --brand-charcoal: #242820;
+}
+
+body {
+  background-color: #FAF8F0;
+  color: #242820;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* Custom smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom premium scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #668B45;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #145C38;
+}
+
+/* Gold shimmer animation */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #145C38 0%, #C6A45C 50%, #145C38 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

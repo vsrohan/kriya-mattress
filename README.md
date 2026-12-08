@@ -30,23 +30,26 @@ The product price-list graphic is currently used in place of product photography
 ## Technology
 
 - `frontend/`: Next.js App Router, React, Tailwind CSS
-- `backend/`: Express API, TypeScript, Prisma, SQLite for local development
+- `backend/`: Express API, TypeScript, Prisma, PostgreSQL
 - Enquiries are stored in the database before the backend requests a transactional email from Resend.
 - Legacy account, cart, order and payment tables remain in the database to protect existing records, but their APIs and website routes are removed.
 - The legacy Expo project in `mobile/` is not included in this website's build or deployment and has not been refactored to this enquiry-only scope.
 
 ## Local development
 
-1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`. Add Resend variables only if you have a current, rotated API key.
+1. Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` to your PostgreSQL connection string. Keep real credentials out of version control. Add Resend variables only if you have a current, rotated API key.
 2. From `backend/`:
 
    ```text
    npm ci
-   npx prisma generate
-   npx prisma db push
+   npm run build
+   npm run prisma:push
    npm run prisma:seed
    npm run dev
    ```
+
+Changing the Prisma provider does not copy data out of existing SQLite database files. Those files are left untouched; back up and explicitly migrate any existing product or enquiry records to PostgreSQL before switching the application over.
+Run the catalogue seed only for a new/empty database; it upserts the supplied products and should not be run against imported catalogue data unless those updates are intended.
 
 3. Copy `frontend/.env.example` to `frontend/.env.local` and set `NEXT_PUBLIC_API_URL=http://localhost:5001/api`.
 4. From `frontend/`:

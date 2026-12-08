@@ -6,8 +6,8 @@ This is a product catalogue and enquiry website. It has no customer registration
 
 - Deploy `frontend/` as a Next.js project on Vercel.
 - Deploy `backend/` as a separate, long-running Node.js service. The Express API is not deployed as Vercel serverless functions.
-- The backend uses Prisma with SQLite locally. The production API must use durable storage; do not put its SQLite database on Vercel's ephemeral filesystem.
-- PostgreSQL is the preferred long-term production database, but this repository still has a SQLite Prisma schema and no rehearsed SQLite-to-PostgreSQL migration. Do not change the production `DATABASE_URL` to PostgreSQL until that migration is implemented, backed up, and tested.
+- The backend uses Prisma with PostgreSQL. Supply the connection string through `DATABASE_URL`; never commit database credentials.
+- Changing the Prisma provider does not copy data from the existing SQLite database files in `backend/prisma/`. Those files are left untouched. Back up and explicitly migrate any product or enquiry data that must be retained before switching the application to PostgreSQL.
 - Legacy account, cart, order and payment tables remain in the Prisma schema/database to avoid destructive data loss. Their APIs and website routes are removed; the enquiry website does not create or expose those records.
 
 No hosting account, production database or Vercel project has been configured from this workspace. Do not deploy until the required credentials and external service setup are ready.
@@ -22,7 +22,7 @@ No hosting account, production database or Vercel project has been configured fr
 | --- | --- | --- |
 | `NODE_ENV` | Yes | `production` on the API host. |
 | `PORT` | Host-specific | Use the port injected by the host. |
-| `DATABASE_URL` | Yes | Local SQLite for development; production must point to a durable database or mounted persistent disk. |
+| `DATABASE_URL` | Yes | PostgreSQL connection string supplied by the database host. |
 | `CORS_ORIGIN` | Yes in production | Exact website origin, e.g. `https://kriyamattress.in`. Add `https://www.kriyamattress.in` only if that origin is used. |
 | `RESEND_API_KEY` | For email | Private Resend key. Keep it only in backend secrets; never add a `NEXT_PUBLIC_` prefix. |
 | `RESEND_FROM_EMAIL` | For email | `orders@kriyamattress.in`, after confirming the sender remains verified in Resend. |
@@ -38,13 +38,13 @@ The Resend key shown in the previously supplied screenshot must be revoked and r
 
 ## Local development
 
-1. Copy `backend/.env.example` to `backend/.env`. Set a local SQLite `DATABASE_URL` such as `file:./dev.db`. Add the Resend variables only if a current key is configured.
+1. Copy `backend/.env.example` to `backend/.env`. Set `DATABASE_URL` to a PostgreSQL connection string from your database provider. Add the Resend variables only if a current key is configured.
 2. From `backend/`, run:
 
    ```text
    npm ci
-   npx prisma generate
-   npx prisma db push
+   npm run build
+   npm run prisma:push
    npm run prisma:seed
    npm run dev
    ```
@@ -59,7 +59,9 @@ The Resend key shown in the previously supplied screenshot must be revoked and r
 
 The site runs at `http://localhost:3000`; the API health check is `http://localhost:5001/api/health`.
 
-For an existing local database, back it up before applying schema changes. The additive publication migration is `backend/prisma/migrations/20261205232100_public_catalog_enquiries/migration.sql`. Apply it once only when the `Product.isPublished` column does not exist. For a fresh database, `prisma db push` creates the current schema instead. Then regenerate Prisma Client and run the catalogue seed. The seed publishes only the two products and variants in the supplied price list; other product rows are retained but hidden.
+The checked-in migrations are incremental and do not include an initial schema migration. For a new PostgreSQL database, use `npm run prisma:push` to create the current schema; do not use `prisma migrate deploy` on an empty database. The build generates Prisma Client from the current schema. Run the catalogue seed only when appropriate: it publishes the two products and variants in the supplied price list, while other product rows are retained but hidden.
+
+Existing SQLite data is not transferred by changing `DATABASE_URL` or running `prisma db push`. Keep the SQLite files and backups intact, and complete a separately planned export/import to PostgreSQL before cutover if existing records need to be retained.
 
 ## Vercel frontend setup
 
@@ -82,16 +84,15 @@ The frontend depends on the deployed API for catalogue pages and the sitemap. A 
 
    ```text
    npm ci
-   npx prisma generate
    npm run build
    ```
 
 4. Start with `npm start`.
-5. Set the backend environment variables above. For SQLite, use only a host with a persistent mounted disk, run a single API instance, and configure `DATABASE_URL` to a file on that disk. Back up the database regularly.
-6. For a new empty database, apply the current Prisma schema once with `npx prisma db push`, then run `npm run prisma:seed`. Do not run schema pushes on every service startup.
+5. Set the backend environment variables above, including the PostgreSQL `DATABASE_URL`.
+6. For a new empty database, apply the current Prisma schema once with `npm run prisma:push`, then run `npm run prisma:seed` if the catalogue data has not already been imported. Do not run schema pushes on every service startup.
 7. Test `https://<api-host>/api/health`, `GET /api/products`, and `GET /api/products/kriya-ortho-latex-mattress`.
 
-The in-memory enquiry rate limiter is suitable only for a single API instance. If the service is scaled horizontally, move rate-limit state to a shared store before increasing instance count. SQLite is likewise a single-instance choice; plan PostgreSQL before scaling.
+The in-memory enquiry rate limiter is suitable only for a single API instance. If the service is scaled horizontally, move rate-limit state to a shared store before increasing instance count.
 
 ## Enquiry email behavior
 

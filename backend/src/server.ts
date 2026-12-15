@@ -41,7 +41,7 @@ app.get('/api/health', async (req: Request, res: Response) => {
     return res.json({
       status: 'healthy',
       database: 'connected',
-      brand: 'Kriya Mattress (கிரியா மேட்ரஸ்)',
+      brand: 'Kriya Mattress (கிரியா மெத்தை)',
       tagline: 'Sleep Better, Wake Better.',
       timestamp: new Date().toISOString()
     });

@@ -1,4 +1,4 @@
-# Kriya Mattress (கிரியா மேட்ரஸ்)
+# Kriya Mattress (கிரியா மெத்தை)
 
 **Sleep Better, Wake Better.**
 

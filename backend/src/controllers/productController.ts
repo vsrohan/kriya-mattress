@@ -53,7 +53,8 @@ export const getProducts = async (req: Request, res: Response) => {
   const maxPrice = parsePrice(req.query.maxPrice);
   const page = getBoundedInteger(req.query.page, 1, 100000);
   const limit = getBoundedInteger(req.query.limit, 24, 60);
-  const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+  const rawSearch = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+  const search = rawSearch.replace(/\s+/g, ' ');
 
   if (minPrice === null || maxPrice === null || (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice)) {
     return res.status(400).json({ success: false, message: 'The requested price range is invalid.' });
@@ -69,10 +70,14 @@ export const getProducts = async (req: Request, res: Response) => {
 
   if (category && category !== 'all') where.category = { slug: category };
   if (search) {
+    const normalized = search.replace(/^kriya\s+/i, '').trim() || search;
+    const slugSearch = normalized.toLowerCase().replace(/\s+/g, '-');
     where.OR = [
-      { name: { contains: search } },
-      { tamilName: { contains: search } },
-      { category: { name: { contains: search } } }
+      { name: { contains: search, mode: 'insensitive' } },
+      { name: { contains: normalized, mode: 'insensitive' } },
+      { slug: { contains: slugSearch, mode: 'insensitive' } },
+      { tamilName: { contains: search, mode: 'insensitive' } },
+      { category: { name: { contains: search, mode: 'insensitive' } } }
     ];
   }
 
@@ -83,8 +88,8 @@ export const getProducts = async (req: Request, res: Response) => {
       ...(maxPrice !== undefined ? { lte: maxPrice } : {})
     };
   }
-  if (size) variantFilter.size = { contains: size };
-  if (thickness) variantFilter.thickness = { contains: thickness };
+  if (size) variantFilter.size = { contains: size, mode: 'insensitive' };
+  if (thickness) variantFilter.thickness = { contains: thickness, mode: 'insensitive' };
   if (Object.keys(variantFilter).length) where.variants = { some: variantFilter };
 
   const sortBy = typeof req.query.sortBy === 'string' ? req.query.sortBy : 'name';

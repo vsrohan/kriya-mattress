@@ -7,10 +7,11 @@ const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Kriya Mattress',
-  alternateName: 'கிரியா மேட்ரஸ்',
+  alternateName: 'கிரியா மெத்தை',
   url: 'https://kriyamattress.in',
   logo: 'https://kriyamattress.in/brand/kriya-logo.jpg',
-  email: 'kriyamattress@gmail.com'
+  email: 'kriyamattress@gmail.com',
+  telephone: '+91-9677863862'
 };
 
 export const metadata: Metadata = {

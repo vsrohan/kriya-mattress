@@ -29,7 +29,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-brand-ivory-dark bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Kriya Mattress home" className="shrink-0">
-          <Image src="/brand/kriya-logo.jpg" alt="Kriya Mattress கிரியா மேட்ரஸ்" width={178} height={62} priority loading="eager" className="h-12 w-auto object-contain sm:h-14" />
+          <Image src="/brand/kriya-logo.jpg" alt="Kriya Mattress · கிரியா மெத்தை" width={1024} height={560} priority loading="eager" className="h-11 w-auto rounded-lg object-contain sm:h-14" />
         </Link>
 
         <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
@@ -67,6 +67,9 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
+            <a href="tel:+919677863862" onClick={() => setMenuOpen(false)} className="mt-1 rounded-lg bg-brand-ivory px-3 py-2.5 text-sm font-bold text-brand-green hover:bg-brand-ivory-dark">
+              Call: 9677863862
+            </a>
           </nav>
         </div>
       )}
